@@ -5,7 +5,9 @@ using Bannerlord.UIExtenderEx.Prefabs2;
 
 namespace BannerKings.UI.VanillaTabs.Clans
 {
-    [PrefabExtension("ClanScreen", "descendant::ClanScreenWidget[@Id='ClanScreenWidget']/Children/Widget[2]/Children",
+    // Bannerlord 1.5.7: Widget[1] is the lower-half content container (ClanMembers,
+    // ClanParties, ClanFiefs, ClanIncome); Widget[2] is now the fixed-height TopPanel.
+    [PrefabExtension("ClanScreen", "descendant::ClanScreenWidget[@Id='ClanScreenWidget']/Children/Widget[1]/Children",
         "ClanScreen")]
     internal class ClanManagementExtension : PrefabExtensionInsertPatch
     {
@@ -51,14 +53,8 @@ namespace BannerKings.UI.VanillaTabs.Clans
         [PrefabExtensionXmlNodes] public IEnumerable<XmlNode> Nodes => nodes;
     }
 
-    [PrefabExtension("ClanScreen", "descendant::Widget[@Id='FinancePanelWidget']", "ClanScreen")]
-    internal class AddMultipleAttributesExamplePatch : PrefabExtensionSetAttributePatch
-    {
-        public override List<Attribute> Attributes => new()
-        {
-            new Attribute("IsVisible", "@FinancesVisible")
-        };
-    }
+    // Bannerlord 1.5.7: the clan screen no longer has a FinancePanelWidget, so the
+    // IsVisible patch that targeted it was removed (it only produced a UIExtenderEx error).
 
     [PrefabExtension("ClanScreen",
         "descendant::Widget[@VisualDefinition='TopPanel']/Children/Widget[1]/Children/ListPanel[1]", "ClanScreen")]

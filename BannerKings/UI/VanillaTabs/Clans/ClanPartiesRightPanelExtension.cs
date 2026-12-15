@@ -11,6 +11,11 @@ namespace BannerKings.UI.VanillaTabs.Clans
     /// button is bound to mixin properties on ClanPartyItemVM so it only
     /// shows for player-clan caravans (IsSetCaravanOrdersVisible).
     ///
+    /// Bannerlord 1.5.7 removed the HeroNameParent ListPanel; the XPath now
+    /// selects the Children node that holds the change-leader wrapper Widget
+    /// (two levels above ChangeLeaderButton) and the new button is offset to
+    /// sit right of it.
+    ///
     /// XPath targets the wrapper Widget that contains the existing change-
     /// leader button (Children of HeroNameParent ListPanel) and inserts the
     /// new button widget at the end so the visual layout reads
@@ -18,7 +23,7 @@ namespace BannerKings.UI.VanillaTabs.Clans
     /// </summary>
     [PrefabExtension(
         "ClanPartiesRightPanel",
-        "descendant::ListPanel[@Id='HeroNameParent']/Children")]
+        "descendant::ButtonWidget[@Id='ChangeLeaderButton']/../../..")]
     internal class ClanPartiesRightPanelExtension : PrefabExtensionInsertPatch
     {
         private readonly List<XmlNode> _nodes;
@@ -36,7 +41,7 @@ namespace BannerKings.UI.VanillaTabs.Clans
             // leader). Without an explicit IsEnabled, the brush state /
             // gamepad scope can default to disabled-looking visuals.
             doc.LoadXml(@"
-<Widget WidthSizePolicy=""Fixed"" HeightSizePolicy=""Fixed"" SuggestedWidth=""40"" SuggestedHeight=""40"" MarginLeft=""8"" IsVisible=""@IsSetCaravanOrdersVisible"">
+<Widget WidthSizePolicy=""Fixed"" HeightSizePolicy=""Fixed"" SuggestedWidth=""40"" SuggestedHeight=""40"" HorizontalAlignment=""Center"" VerticalAlignment=""Bottom"" MarginBottom=""60"" PositionXOffset=""60"" IsVisible=""@IsSetCaravanOrdersVisible"">
   <Children>
     <HintWidget DataSource=""{SetCaravanOrdersHint}"" WidthSizePolicy=""CoverChildren"" HeightSizePolicy=""CoverChildren"" Command.HoverBegin=""ExecuteBeginHint"" Command.HoverEnd=""ExecuteEndHint"" />
     <ButtonWidget Id=""BkSetCaravanOrdersButton"" DoNotPassEventsToChildren=""true"" UpdateChildrenStates=""true"" WidthSizePolicy=""StretchToParent"" HeightSizePolicy=""StretchToParent"" Command.Click=""ExecuteSetCaravanOrders"" Brush=""SPClan.Parties.ChangePartyLeaderIcon"" IsEnabled=""true"" GamepadNavigationIndex=""0"">
