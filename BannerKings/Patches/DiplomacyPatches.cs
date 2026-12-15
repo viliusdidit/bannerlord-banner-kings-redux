@@ -226,12 +226,12 @@ namespace BannerKings.Patches
 
             [HarmonyPrefix]
             [HarmonyPatch("CalculateWarSupport")]
-            private static bool CalculateWarSupportText(KingdomDiplomacyVM __instance, IFaction faction, ref int __result)
+            private static bool CalculateWarSupportText(KingdomDiplomacyVM __instance, IFaction faction, ref TextObject __result)
             {
                 if (ModCompat.DiplomacyMod) return true;
                 if (faction == null)
                 {
-                    __result = 0;
+                    __result = new TextObject("{=!}0%");
                     return false;
                 }
 
@@ -249,7 +249,8 @@ namespace BannerKings.Patches
                     _warSupportCache[faction] = support;
                 }
 
-                __result = support;
+                // Bannerlord 1.5.7: CalculateWarSupport returns a TextObject, not an int.
+                __result = new TextObject("{=!}{SUPPORT}%").SetTextVariable("SUPPORT", support);
                 return false;
             }
 

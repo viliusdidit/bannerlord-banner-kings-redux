@@ -265,10 +265,9 @@ namespace BannerKings.Patches
 
             [HarmonyPostfix]
             [HarmonyPatch(nameof(DefaultBattleRewardModel.CalculateInfluenceGain))]
-            private static void CalculateInfluenceGainPostfix(PartyBase party, float influenceValueOfBattle,
-                float contributionShare, ref ExplainedNumber __result)
+            private static void CalculateInfluenceGainPostfix(PartyBase winnerParty, ref ExplainedNumber __result)
             {
-                var leader = party.LeaderHero;
+                var leader = winnerParty.LeaderHero;
                 if (leader == null) return;
                 var education = BannerKingsConfig.Instance.EducationManager.GetHeroEducation(leader);
                 if (education.HasPerk(BKPerks.Instance.CommanderWarband))
@@ -277,10 +276,9 @@ namespace BannerKings.Patches
 
             [HarmonyPostfix]
             [HarmonyPatch(nameof(DefaultBattleRewardModel.CalculateRenownGain))]
-            private static void CalculateRenownGainPostfix(PartyBase party, float renownValueOfBattle,
-                float contributionShare, ref ExplainedNumber __result)
+            private static void CalculateRenownGainPostfix(PartyBase winnerParty, ref ExplainedNumber __result)
             {
-                var leader = party.LeaderHero;
+                var leader = winnerParty.LeaderHero;
                 if (leader == null) return;
                 var education = BannerKingsConfig.Instance.EducationManager.GetHeroEducation(leader);
                 if (education.HasPerk(BKPerks.Instance.MercenaryFamousSellswords))

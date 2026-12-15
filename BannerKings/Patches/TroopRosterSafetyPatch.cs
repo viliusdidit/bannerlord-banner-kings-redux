@@ -109,7 +109,7 @@ namespace BannerKings.Patches
         // hasn't been audited / snapshot-fixed.
         [HarmonyPostfix]
         [HarmonyPatch("AddToCounts", typeof(CharacterObject), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool), typeof(int))]
-        private static void AddToCountsTracePostfix(CharacterObject character, int countChange)
+        private static void AddToCountsTracePostfix(CharacterObject character, int count)
         {
             if (!BannerKings.Utils.Logs.RosterMutationsTraceEnabled) return;
             try
@@ -127,7 +127,7 @@ namespace BannerKings.Patches
                     frames[i] = (m.DeclaringType?.Name ?? "?") + "." + m.Name;
                 }
                 BannerKings.Utils.Logs.RosterMutationsTrace(() =>
-                    $"AddToCounts({character?.Name}, {countChange}) ← {string.Join(" ← ", frames)}");
+                    $"AddToCounts({character?.Name}, {count}) ← {string.Join(" ← ", frames)}");
             }
             catch { /* never throw out of a tracer */ }
         }
