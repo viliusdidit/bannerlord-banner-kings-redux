@@ -63,7 +63,8 @@ namespace BannerKings.Models.BKModels
 
                     if (!target.IsClanLeader)
                     {
-                        Hero leader = target.Clan.Leader;
+                        // Clanless lords exist (e.g. story-mode siblings before rescue).
+                        Hero leader = target.Clan?.Leader;
                         if (leader != null) results.Add(new RelationsModifier(
                             (int)(hero.GetRelation(leader) / 3f),
                             new TextObject("{=!}Relation with clan leader {LEADER}")
@@ -71,10 +72,10 @@ namespace BannerKings.Models.BKModels
                     }
                     else
                     {
-                        Kingdom kingdom = hero.Clan.Kingdom;
+                        Kingdom kingdom = hero.Clan?.Kingdom;
                         if (kingdom != null)
                         {
-                            if (target.Clan.Kingdom == kingdom)
+                            if (target.Clan?.Kingdom == kingdom)
                             {
                                 if (hero.Clan == kingdom.RulingClan)
                                 {
