@@ -38,6 +38,18 @@ namespace BannerKings.Models.Vanilla
             result.LimitMin(0f);
             result.LimitMax(sellerHero.VolunteerTypes.Length);
 
+            // A settlement with no manpower used to fail CanHaveRecruits, which
+            // made the vanilla recruit screen drop its notables entirely and left
+            // the player with an empty panel and no reason. Lock the slots here
+            // instead, so the notables stay listed and the tooltip says why.
+            // Player only: AI recruitment never went through CanHaveRecruits, so
+            // gating it here would change AI behaviour.
+            if (buyerHero == Hero.MainHero && !HasManpower(sellerHero.CurrentSettlement))
+            {
+                result.Add(-1f, new TextObject("{=BKnoManpower}No manpower left in this settlement"));
+                return result;
+            }
+
             if (buyerHero != null)
             {
                 if (buyerHero.Clan != null && !buyerHero.IsClanLeader) useValueAsRelation = sellerHero.GetRelation(buyerHero.Clan.Leader);
@@ -231,18 +243,26 @@ namespace BannerKings.Models.Vanilla
             var valid = occupation == Occupation.Mercenary || occupation - Occupation.Artisan <= 5;
             if (valid)
             {
-                var settlement = hero.CurrentSettlement;
-                if (settlement != null && BannerKingsConfig.Instance.PopulationManager != null &&
-                    BannerKingsConfig.Instance.PopulationManager.IsSettlementPopulated(settlement))
-                {
-                    var data = BannerKingsConfig.Instance.PopulationManager.GetPopData(settlement);
-                    return data.MilitaryData.Manpower > 0;
-                }
-
+                // Manpower is deliberately not checked here: vanilla's
+                // RecruitmentVM hides any notable that fails this, portrait and
+                // all. Exhausted manpower is enforced by
+                // CalculateMaximumRecruitmentIndex (player access) and
+                // GetDailyVolunteerProductionProbability (refill) instead.
                 return true;
             }
 
             return false;
+        }
+
+        private static bool HasManpower(Settlement settlement)
+        {
+            var populations = BannerKingsConfig.Instance.PopulationManager;
+            if (settlement == null || populations == null || !populations.IsSettlementPopulated(settlement))
+            {
+                return true;
+            }
+
+            return populations.GetPopData(settlement).MilitaryData.Manpower > 0;
         }
 
         public override CharacterObject GetBasicVolunteer(Hero sellerHero)
@@ -322,6 +342,9 @@ namespace BannerKings.Models.Vanilla
 
         public override float GetDailyVolunteerProductionProbability(Hero hero, int index, Settlement settlement)
         {
+            // No manpower, no new volunteers. This used to be enforced by
+            // CanHaveRecruits, which vanilla checks before rolling each slot.
+            if (!HasManpower(settlement)) return 0f;
             return GetDraftEfficiency(hero, settlement).ResultNumber;
         }
 

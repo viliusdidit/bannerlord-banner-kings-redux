@@ -1095,6 +1095,18 @@ namespace BannerKings.UI
 
                 list.Add(new TooltipProperty(text, new TextObject("{=xa13n63V}You don't have access to this recruit.").ToString(), 0, false, TooltipProperty.TooltipPropertyFlags.None));
 
+                // Manpower is otherwise only visible in Demesne management, which
+                // needs ownership, so a visitor has no way to tell a drained
+                // settlement from a relation or law lock. The stored pool can dip
+                // below zero between daily ticks; show that as 0.
+                var recruitSettlement = owner?.CurrentSettlement;
+                var populations = BannerKingsConfig.Instance.PopulationManager;
+                if (recruitSettlement != null && populations != null && populations.IsSettlementPopulated(recruitSettlement))
+                {
+                    float manpower = MathF.Max(populations.GetPopData(recruitSettlement).MilitaryData.Manpower, 0f);
+                    list.Add(new TooltipProperty(new TextObject("{=t9sG2dMh}Manpower:").ToString(), $"{manpower:n0}", 0));
+                }
+
                 TooltipAddEmptyLine(list);
                 list.Add(new TooltipProperty("", new TextObject("{=cnshSfx9}Access to volunteers is determined mostly by the Drating law (Demesne law) assocaited with the title of this fief. Laws are only changable through the kingdom repsented by a Kingdom-level title that rulers over this fief (see Demesne Hierarchy). Relationship, perks and other factors are secondary to the law's effects.").ToString(), 
                     0, false, TooltipProperty.TooltipPropertyFlags.MultiLine));
