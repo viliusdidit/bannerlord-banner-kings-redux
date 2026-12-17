@@ -57,6 +57,19 @@ namespace BannerKings.Managers.Court
                                     if (candidates.Count() >= 3)
                                     {
                                         kingdom.AddDecision(decision);
+                                        // In the player's kingdom AddDecision only queues the
+                                        // vote and the game then prompts the player. With an
+                                        // elected council the AI ruler fills one seat a day, so
+                                        // that is a prompt a day. When the player opted out,
+                                        // resolve it the way the game resolves votes in AI
+                                        // kingdoms: without the player's support. Never when the
+                                        // player is the chooser.
+                                        if (BannerKings.Settings.BannerKingsSettings.Instance.AutoAbstainCouncilElections
+                                            && kingdom == Clan.PlayerClan.Kingdom
+                                            && kingdom.RulingClan != Clan.PlayerClan)
+                                        {
+                                            new TaleWorlds.CampaignSystem.Election.KingdomElection(decision).StartElectionWithoutPlayer();
+                                        }
                                         if (Council.Clan == Clan.PlayerClan)
                                         {
                                             InformationManager.DisplayMessage(new InformationMessage(

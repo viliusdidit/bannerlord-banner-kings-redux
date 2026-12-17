@@ -361,6 +361,11 @@ namespace BannerKings.Settings
         [SettingPropertyGroup("{=!}Politics")]
         public bool EnablePoliticsRework { get; set; } = true;
 
+        [SettingProperty("{=!}Auto-abstain From Council Elections", RequireRestart = false,
+            HintText = "{=!}When ON, council seat elections in your kingdom (Marshal, Steward, Legate and so on) are resolved by the other peers without asking you, exactly as if you had abstained: you spend no influence and take no side. Has no effect while you rule the kingdom. Useful under an elected council, where the ruler fills one empty seat per day and each one is a separate vote. Default: false.")]
+        [SettingPropertyGroup("{=!}Politics")]
+        public bool AutoAbstainCouncilElections { get; set; } = false;
+
         [SettingPropertyFloatingInteger("{=!}Political Pressure", minValue: 0.5f, maxValue: 2f, "#0%", RequireRestart = false,
             HintText = "{=!}Scales how fast inside-kingdom political pressure mounts while the politics rework is on — faction tension and government-transition pressure build at this rate. 50% is a slow, forgiving political game; 200% is volatile and punishing. Only matters with the rework enabled. Default: 100%.")]
         [SettingPropertyGroup("{=!}Politics")]
